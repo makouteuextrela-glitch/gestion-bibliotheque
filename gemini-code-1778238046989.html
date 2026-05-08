@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque Interactive | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white shadow-xl p-6 mb-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">E-Bibliothèque IUGET</h1>
+                <p class="text-indigo-200 text-sm">Espace de choix et de réservation de livres</p>
+            </div>
+            <i class="fas fa-book-reader text-4xl opacity-50"></i>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 max-w-5xl">
+        
+        <!-- Section Statistiques Rapides -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-indigo-500">
+                <p class="text-sm text-gray-500 uppercase font-bold">Total Livres</p>
+                <p id="totalStat" class="text-2xl font-black text-indigo-700">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-green-500">
+                <p class="text-sm text-gray-500 uppercase font-bold">Disponibles</p>
+                <p id="dispoStat" class="text-2xl font-black text-green-600">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-orange-500">
+                <p class="text-sm text-gray-500 uppercase font-bold">Réservés</p>
+                <p id="reserveStat" class="text-2xl font-black text-orange-500">0</p>
+            </div>
+        </div>
+
+        <!-- Grille des Livres -->
+        <h2 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fas fa-list-ul mr-2 text-indigo-600"></i> Choisissez votre ouvrage
+        </h2>
+        
+        <div id="bookGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <!-- Les cartes de livres seront générées ici par JavaScript -->
+        </div>
+
+    </main>
+
+    <footer class="text-center py-10 text-gray-400 text-sm">
+        Conçu par MAKOUTEU KENGNE ROLANDE EXTRELA &bull; IUGET 2026
+    </footer>
+
+    <script>
+        // Liste initiale de livres (Base de données simulée)
+        let bibliotheque = [
+            { id: 1, titre: "Algorithmique Programmée", auteur: "Cormen", disponible: true, image: "📚" },
+            { id: 2, titre: "L'art du HTML & CSS", auteur: "John Duckett", disponible: true, image: "🎨" },
+            { id: 3, titre: "Maîtriser JavaScript", auteur: "Marijn Haverbeke", disponible: true, image: "⚡" },
+            { id: 4, titre: "Réseaux de Communication", auteur: "Cisco Press", disponible: true, image: "🌐" },
+            { id: 5, titre: "Architecture des Systèmes", auteur: "Tanenbaum", disponible: true, image: "🖥️" },
+            { id: 6, titre: "Gestion de Projets", auteur: "PMBOK", disponible: true, image: "📊" }
+        ];
+
+        const grid = document.getElementById('bookGrid');
+
+        function rafraichirAffichage() {
+            grid.innerHTML = '';
+            let dispo = 0;
+            let reserve = 0;
+
+            bibliotheque.forEach(livre => {
+                if(livre.disponible) dispo++; else reserve++;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-6 shadow-sm border transition-all duration-300 ${livre.disponible ? 'hover:shadow-xl hover:-translate-y-1' : 'opacity-60 grayscale'}`;
+                
+                card.innerHTML = `
+                    <div class="text-4xl mb-4">${livre.image}</div>
+                    <h3 class="text-lg font-bold text-slate-800">${livre.titre}</h3>
+                    <p class="text-sm text-gray-500 mb-6 italic">Par ${livre.auteur}</p>
+                    
+                    <div class="flex items-center justify-between mt-auto">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full ${livre.disponible ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}">
+                            ${livre.disponible ? 'Disponible' : 'Réservé'}
+                        </span>
+                        
+                        ${livre.disponible ? 
+                            `<button onclick="choisirLivre(${livre.id})" class="bg-indigo-600 text-white text-xs px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-bold">
+                                CHOISIR
+                            </button>` : 
+                            `<button disabled class="bg-gray-200 text-gray-400 text-xs px-4 py-2 rounded-lg cursor-not-allowed font-bold">
+                                INDISPONIBLE
+                            </button>`
+                        }
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Mise à jour des stats
+            document.getElementById('totalStat').innerText = bibliotheque.length;
+            document.getElementById('dispoStat').innerText = dispo;
+            document.getElementById('reserveStat').innerText = reserve;
+        }
+
+        function choisirLivre(id) {
+            const index = bibliotheque.findIndex(l => l.id === id);
+            if(index !== -1) {
+                bibliotheque[index].disponible = false;
+                alert(`Félicitations ! Vous avez choisi : ${bibliotheque[index].titre}`);
+                rafraichirAffichage();
+            }
+        }
+
+        // Initialisation au chargement
+        rafraichirAffichage();
+    </script>
+</body>
+</html>
